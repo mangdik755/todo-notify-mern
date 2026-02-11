@@ -7,6 +7,8 @@ const generateToken = (id) => {
 
 export const registerUser = async (req, res) => {
   try {
+    console.log("REGISTER BODY:", req.body);
+
     const { name, email, password } = req.body;
 
     const existing = await User.findOne({ email });
@@ -26,9 +28,11 @@ export const registerUser = async (req, res) => {
       token: generateToken(user._id),
     });
   } catch (error) {
+    console.error("REGISTER ERROR FULL:", error);
     res.status(500).json({ message: error.message });
   }
 };
+
 
 export const loginUser = async (req, res) => {
   try {
