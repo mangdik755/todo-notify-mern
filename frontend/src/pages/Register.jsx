@@ -12,8 +12,10 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
     try {
       await api.post("/auth/register", { name, email, password });
+
       setMsg("Register success. Please login.");
       setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
@@ -24,6 +26,7 @@ export default function Register() {
   return (
     <div style={{ padding: 30 }}>
       <h2>Register</h2>
+
       <form onSubmit={handleRegister}>
         <input
           placeholder="Name"
@@ -31,12 +34,14 @@ export default function Register() {
           onChange={(e) => setName(e.target.value)}
         />
         <br />
+
         <input
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <br />
+
         <input
           placeholder="Password"
           type="password"
@@ -44,6 +49,7 @@ export default function Register() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <br />
+
         <button type="submit">Register</button>
       </form>
 

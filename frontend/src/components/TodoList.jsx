@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
-export default function TodoList() {
+export default function TodoList({ refreshTrigger }) {
   const [todos, setTodos] = useState([]);
 
   const fetchTodos = async () => {
@@ -11,7 +11,7 @@ export default function TodoList() {
 
   useEffect(() => {
     fetchTodos();
-  }, []);
+  }, [refreshTrigger]);
 
   const toggleTodo = async (id) => {
     await api.put(`/todos/${id}/toggle`);
@@ -24,7 +24,7 @@ export default function TodoList() {
   };
 
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div style={{ marginTop: 20 }}>
       <h3>Todo List</h3>
 
       {todos.map((todo) => (

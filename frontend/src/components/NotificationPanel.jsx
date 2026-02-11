@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 
-export default function NotificationPanel() {
+export default function NotificationPanel({ refreshTrigger }) {
   const [notifications, setNotifications] = useState([]);
 
   const fetchNotifications = async () => {
@@ -11,37 +11,40 @@ export default function NotificationPanel() {
 
   useEffect(() => {
     fetchNotifications();
-  }, []);
+  }, [refreshTrigger]);
 
-  const markRead = async (id) => {
+  const markAsRead = async (id) => {
     await api.put(`/notifications/${id}/read`);
     fetchNotifications();
   };
 
-  const markAllRead = async () => {
-    await api.put("/notifications/read-all");
+  const markAllAsRead = async () => {
+    await api.put(`/notifications/read-all`);
     fetchNotifications();
   };
 
   return (
-    <div>
+    <div style={{ marginTop: 20 }}>
       <h3>Notifications</h3>
-      <button onClick={markAllRead}>Mark all as read</button>
 
-      {notifications.map((n) => (
+      <button onClick={markAllAsRead}>Mark all as read</button>
+
+      {notifications.map((notif) => (
         <div
-          key={n._id}
+          key={notif._id}
           style={{
-            marginTop: 10,
+            border: "1px solid gray",
             padding: 10,
-            border: "1px solid black",
-            background: n.isRead ? "#eee" : "white",
+            marginTop: 10,
+            backgroundColor: notif.isRead ? "#eee" : "#fff",
           }}
         >
-          <p>{n.message}</p>
-          <small>{new Date(n.createdAt).toLocaleString()}</small>
+          <p>{notif.message}</p>
+          <small>{new Date(notif.createdAt).toLocaleString()}</small>
           <br />
-          {!n.isRead && <button onClick={() => markRead(n._id)}>Read</button>}
+          {!notif.isRead && (
+            <button onClick={() => markAsRead(notif._id)}>Read</button>
+          )}
         </div>
       ))}
     </div>
