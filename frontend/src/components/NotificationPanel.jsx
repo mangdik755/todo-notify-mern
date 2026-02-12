@@ -51,8 +51,7 @@ export default function NotificationPanel() {
 
     fetchNotifications();
 
-    socket.emit("join", user._id);
-    console.log("FRONTEND join room:", user._id);
+    
 
     const handleNotification = (newNotif) => {
       console.log("FRONTEND dapat notif:", newNotif);
