@@ -1,5 +1,6 @@
 import Todo from "../models/Todo.js";
 import Notification from "../models/Notification.js";
+import { io } from "../server.js";
 
 export const createTodo = async (req, res) => {
   try {
@@ -11,11 +12,15 @@ export const createTodo = async (req, res) => {
       dueDate: dueDate || null,
     });
 
-    await Notification.create({
+    const notif = await Notification.create({
       user: req.user._id,
       message: `New task added: ${title}`,
       type: "todo",
     });
+
+    console.log("EMIT NOTIF:", notif.message);
+
+    io.to(req.user._id.toString()).emit("notification", notif.toObject());
 
     res.status(201).json(todo);
   } catch (error) {
@@ -49,13 +54,17 @@ export const toggleTodo = async (req, res) => {
     todo.completed = !todo.completed;
     await todo.save();
 
-    await Notification.create({
+    const notif = await Notification.create({
       user: req.user._id,
       message: todo.completed
         ? `Task completed: ${todo.title}`
         : `Task reopened: ${todo.title}`,
       type: "todo",
     });
+
+    console.log("EMIT NOTIF:", notif.message);
+
+    io.to(req.user._id.toString()).emit("notification", notif.toObject());
 
     res.json(todo);
   } catch (error) {
@@ -76,11 +85,15 @@ export const deleteTodo = async (req, res) => {
 
     await Todo.deleteOne({ _id: todo._id });
 
-    await Notification.create({
+    const notif = await Notification.create({
       user: req.user._id,
       message: `Task deleted: ${todo.title}`,
       type: "todo",
     });
+
+    console.log("EMIT NOTIF:", notif.message);
+
+    io.to(req.user._id.toString()).emit("notification", notif.toObject());
 
     res.json({ message: "Todo deleted successfully" });
   } catch (error) {
