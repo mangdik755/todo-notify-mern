@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import NotificationPanel from "../components/NotificationPanel";
-import Toast from "../components/Toast"; // Pastikan import component Toast yang baru
+import Toast from "../components/Toast"; 
 import { NotificationContext } from "../context/NotificationContext";
 import { AuthContext } from "../context/AuthContext";
 // Import Icon dari lucide-react
@@ -65,18 +65,25 @@ export default function Dashboard() {
     socket.emit("join", user._id);
 
     socket.on("notification", (notif) => {
+      // 1. Tambahkan notifikasi ke panel
       addNotification(notif);
-      // Menampilkan notifikasi real-time ke Toast
+      
+      // 2. Munculkan Toast
       addToast({
         toastId: Date.now(),
         message: notif.message || "Ada notifikasi baru!",
       });
+
+      // --- 3. UPDATE REAL-TIME (PENTING) ---
+      // Ambil ulang data tugas agar angka jumlah tugas & list tugas
+      // langsung berubah tanpa perlu refresh halaman.
+      fetchTodos(); 
     });
 
     return () => {
       socket.off("notification");
     };
-  }, [user]);
+  }, [user]); 
 
   // --- 4. ACTION HANDLERS ---
 
@@ -101,19 +108,18 @@ export default function Dashboard() {
     }
   };
 
-  // --- FIX: Logic Toggle dengan URL yang Benar & Penanganan Error ---
   const toggleTodo = async (id) => {
     try {
-      // 1. Ambil data task saat ini (untuk cek status sebelum update)
+      // 1. Ambil data task saat ini 
       const currentTask = todos.find((t) => t._id === id);
 
-      // 2. Panggil API (URL harus sesuai route backend: /toggle)
+      // 2. Panggil API dengan endpoint yang benar
       await api.put(`/todos/${id}/toggle`);
       
       // 3. Refresh data
       fetchTodos();
 
-      // 4. Munculkan notifikasi "Hore" jika tugas baru saja diselesaikan
+      // 4. Munculkan notifikasi jika selesai
       if (currentTask && !currentTask.completed) {
         addToast({
           toastId: Date.now(),
@@ -124,7 +130,6 @@ export default function Dashboard() {
     } catch (err) {
       console.log("ERROR toggleTodo:", err);
 
-      // Penanganan jika data "Hantu" (sudah dihapus di DB tapi masih ada di layar)
       if (err.response?.status === 404) {
         setTodos((prev) => prev.filter((t) => t._id !== id));
         addToast({
@@ -155,7 +160,7 @@ export default function Dashboard() {
       <div className="fixed top-0 left-0 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse"></div>
       <div className="fixed top-0 right-0 w-96 h-96 bg-yellow-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse delay-1000"></div>
 
-      {/* TOAST CONTAINER (FIXED: Props message & onClick) */}
+      {/* TOAST CONTAINER */}
       <div className="fixed top-5 right-5 z-[100] w-full max-w-sm space-y-3 pointer-events-none">
         <div className="flex flex-col gap-3 items-end w-full">
             {toasts.map((notif) => (
@@ -195,7 +200,10 @@ export default function Dashboard() {
           {/* LEFT: INPUT & NOTIFICATION LIST */}
           <div className="lg:col-span-4 space-y-6">
             
-            {/* ADD TODO FORM */}
+            {/* 1. NOTIFICATION PANEL (Ditaruh paling atas) */}
+            <NotificationPanel notifications={notifications} />
+            
+            {/* 2. ADD TODO FORM */}
             <div className="bg-white rounded-[2rem] shadow-xl shadow-blue-100/50 p-6 border-4 border-white relative overflow-hidden group hover:border-blue-100 transition-colors">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400"></div>
               
@@ -236,8 +244,6 @@ export default function Dashboard() {
                 </button>
               </form>
             </div>
-
-             <NotificationPanel notifications={notifications} />
           </div>
 
           {/* RIGHT: TODO LIST */}
@@ -252,7 +258,7 @@ export default function Dashboard() {
                     📝 Daftar Tugas
                 </h2>
                 <span className="bg-purple-100 text-purple-600 px-4 py-1.5 rounded-full text-sm font-bold shadow-sm">
-                    {todos.length} Items
+                    {todos.length} Tugas
                 </span>
               </div>
 
@@ -295,7 +301,6 @@ export default function Dashboard() {
                       {/* BUTTONS (Side by Side) */}
                       <div className="flex items-center gap-2 self-start sm:self-center">
                         
-                        {/* --- FIX: Menggunakan <span> dengan key untuk mencegah React Error 'insertBefore' --- */}
                         <button
                           onClick={() => toggleTodo(todo._id)}
                           className={`px-4 py-2.5 rounded-xl text-xs font-bold transition shadow-sm active:scale-95 ${
