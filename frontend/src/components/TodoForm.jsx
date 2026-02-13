@@ -1,44 +1,46 @@
 import { useState } from "react";
 import api from "../api/axios";
 
-export default function TodoForm({ onAdded }) {
+export default function TodoForm({ refreshTodos }) {
   const [title, setTitle] = useState("");
-  const [msg, setMsg] = useState("");
+  const [dueDate, setDueDate] = useState("");
 
-  const handleAdd = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!title.trim()) {
-      return setMsg("Todo tidak boleh kosong");
-    }
+    if (!title.trim()) return;
 
-    try {
-      await api.post("/todos", { title });
+    await api.post("/todos", { title, dueDate });
 
-      setTitle("");
-      setMsg("");
+    setTitle("");
+    setDueDate("");
 
-      if (onAdded) onAdded();
-    } catch (err) {
-      setMsg(err.response?.data?.message || "Gagal menambah todo");
-    }
+    refreshTodos();
   };
 
   return (
-    <div>
-      <h3>Add Todo</h3>
+    <div className="bg-white shadow-sm border border-gray-200 rounded-2xl p-6 mb-6">
+      <h3 className="text-lg font-bold text-gray-800 mb-4">Tambah Tugas</h3>
 
-      <form onSubmit={handleAdd}>
+      <form onSubmit={handleSubmit} className="grid md:grid-cols-3 gap-4">
         <input
-          placeholder="Todo title"
+          className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="Judul tugas..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
-        <button type="submit">Add</button>
-      </form>
+        <input
+          type="date"
+          className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value={dueDate}
+          onChange={(e) => setDueDate(e.target.value)}
+        />
 
-      <p>{msg}</p>
+        <button className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition px-4 py-2">
+          + Tambah
+        </button>
+      </form>
     </div>
   );
 }
